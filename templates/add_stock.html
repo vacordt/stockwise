@@ -1,0 +1,707 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="StockWise">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>StockWise - Add Stock</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/modern-inventory.css' %}">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <style>
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%)}
+    .page-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+    .card-modern{width:100%;max-width:900px;background:#fff;border-radius:16px;border:1px solid #e5e7eb;box-shadow:0 1px 3px 0 rgb(0 0 0/0.1),0 1px 2px -1px rgb(0 0 0/0.1);overflow:hidden}
+    .card-header-modern{background:#f3f4f6;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+    .stock-item{background:#f8f9fa;border:1px solid #e9ecef!important}
+  </style>
+</head>
+<body>
+<div class="page-container">
+  <div class="card-modern">
+    <div class="card-header-modern">
+      <h5 class="m-0"><i class="bi bi-box-arrow-in-down me-2"></i>Add Stock</h5>
+      <div>
+        <button type="button" class="btn btn-outline-success btn-sm" id="scanQRBtn"><i class="bi bi-qr-code-scan"></i> Scan QR Code</button>
+        <a href="{% url 'products_inventory' %}" class="btn btn-outline-secondary btn-sm ms-2"><i class="bi bi-arrow-left"></i> Back to Inventory</a>
+        <a href="{% url 'print_stickers' %}" class="btn btn-outline-primary btn-sm ms-2"><i class="bi bi-printer"></i> Print QR Code Stickers</a>
+      </div>
+    </div>
+    <div class="p-3">
+      <div id="addStockFormAlert"></div>
+      <div id="stockItemsContainer">
+        <div class="stock-item mb-3 p-3 border rounded">
+          <div class="row">
+            <div class="col-md-4">
+              <label class="form-label">Fruit</label>
+              <select class="form-select stock-product-select" required>
+                <option value="">Select a fruit</option>
+              </select>
+              <div class="stock-indicator text-muted small mt-1"></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Boxes to Add</label>
+              <input type="number" class="form-control stock-quantity" min="1" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Supplier</label>
+              <input type="text" class="form-control stock-supplier" placeholder="Enter supplier name">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label" style="visibility:hidden;height:0;margin:0;padding:0;">&nbsp;</label>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-12">
+              <label class="form-label small">Batch ID Preview</label>
+              <div class="batch-id-preview p-2 bg-light border rounded" style="font-family: 'Courier New', monospace; font-size: 0.8rem;">
+                <span class="batch-id-display text-muted">Select a product and enter quantity to see batch ID</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addStockItemBtn"><i class="bi bi-plus-circle"></i> Add Another Product</button>
+      <div class="mt-3 d-flex align-items-center gap-2">
+        <label class="form-label mb-0">Date Added:</label>
+        <input type="text" class="form-control form-control-sm w-auto" id="stockDateDisplay" readonly>
+        <input type="hidden" id="stockDate" value="{{ today|date:'Y-m-d' }}">
+      </div>
+      <small class="form-text text-muted ms-2">Set to today and cannot be changed.</small>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <a href="{% url 'products_inventory' %}" class="btn btn-outline-secondary">Cancel</a>
+        <button type="button" class="btn btn-primary" id="saveStockBtn" disabled>Add Stock</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- QR Scanner Modal -->
+<div class="modal fade" id="qrScannerModal" tabindex="-1" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-fullscreen-md-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="qrScannerModalLabel">
+          <i class="bi bi-qr-code-scan me-2"></i>Scan QR Code to Add Stock
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="qrScanner" class="text-center mb-3" style="min-height: 300px; max-height: 70vh; border: 2px dashed #dee2e6; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+          <div class="text-muted">
+            <i class="bi bi-camera" style="font-size: 2rem;"></i>
+            <p class="mt-2">Initializing camera...</p>
+          </div>
+        </div>
+        <div id="qrScanResult"></div>
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>
+          <strong>Instructions:</strong> Point your camera at a QR code containing stock information. The form will be automatically populated when a valid QR code is detected.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script src="{% static 'js/modern-inventory.js' %}"></script>
+<script>
+function getCookie(name){let v=null;if(document.cookie&&document.cookie!==''){const cs=document.cookie.split(';');for(let i=0;i<cs.length;i++){const c=cs[i].trim();if(c.substring(0,name.length+1)===(name+'=')){v=decodeURIComponent(c.substring(name.length+1));break;}}}return v;}
+const csrftoken=getCookie('csrftoken');
+$.ajaxSetup({headers:{'X-CSRFToken':csrftoken}});
+
+let products=[];
+let html5QrcodeInstance = null;
+
+function loadProducts(){
+  return fetch("{% url 'get_active_products' %}").then(r=>r.json()).then(resp=>{ if(!resp.success) return []; products=resp.data.map(p=>{p.price=parseFloat(p.price)||0; return p;}); populateProductSelect('.stock-product-select'); return products;});
+}
+
+// QR Scanner functionality
+function initializeQRScanner() {
+  if (!window.Html5Qrcode) {
+    $('#qrScanner').html(`
+      <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        QR scanner library not available. Please ensure you have an internet connection.
+      </div>
+    `);
+    return;
+  }
+
+  // Use Html5Qrcode directly - it will request permission automatically
+  $('#qrScanner').html(`
+    <div class="text-center text-muted">
+      <i class="bi bi-camera" style="font-size: 2rem;"></i>
+      <p class="mt-2">Requesting camera permission...</p>
+    </div>
+  `);
+  
+  startQRScannerDirect();
+}
+
+function requestCameraPermission() {
+  return new Promise((resolve, reject) => {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          facingMode: "environment" // Prefer back camera
+        } 
+      }).then(stream => {
+        // Stop the stream immediately - we just needed permission
+        stream.getTracks().forEach(track => track.stop());
+        resolve();
+      }).catch(err => {
+        reject(err);
+      });
+    } else {
+      // Fallback for older browsers
+      resolve();
+    }
+  });
+}
+
+function startQRScannerDirect() {
+  html5QrcodeInstance = new Html5Qrcode('qrScanner');
+  
+  // Mobile-responsive QR box configuration
+  const isMobile = window.innerWidth <= 768;
+  const config = {
+    fps: 10,
+    qrbox: isMobile ? { width: 200, height: 200 } : { width: 250, height: 250 },
+    aspectRatio: 1.0,
+    supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA]
+  };
+
+  // Try back camera first (environment) - this will trigger permission request
+  html5QrcodeInstance.start(
+    { facingMode: "environment" },
+    config,
+    function(decodedText, decodedResult) {
+      $('#qrScanResult').html(`
+        <div class="alert alert-success">
+          <i class="bi bi-check-circle me-2"></i>
+          QR Code detected! Processing...
+        </div>
+      `);
+      
+      // Stop scanning after successful scan
+      html5QrcodeInstance.stop().then(() => {
+        processQRCode(decodedText);
+      }).catch(err => {
+        console.log("Error stopping scanner:", err);
+        processQRCode(decodedText);
+      });
+    },
+    function(errorMessage) {
+      // Handle scan errors silently - this is normal during scanning
+    }
+  ).catch(err => {
+    console.log("Back camera failed, trying front camera:", err);
+    // Try front camera if back camera fails
+    html5QrcodeInstance.start(
+      { facingMode: "user" },
+      config,
+      function(decodedText, decodedResult) {
+        $('#qrScanResult').html(`
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            QR Code detected! Processing...
+          </div>
+        `);
+        
+        html5QrcodeInstance.stop().then(() => {
+          processQRCode(decodedText);
+        }).catch(err => {
+          console.log("Error stopping scanner:", err);
+          processQRCode(decodedText);
+        });
+      },
+      function(errorMessage) {
+        // Handle scan errors silently
+      }
+    ).catch(err2 => {
+      console.log("All cameras failed:", err2);
+      $('#qrScanner').html(`
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          <strong>Camera Access Failed</strong><br>
+          ${err2.message || 'Unable to access camera. Please ensure camera permissions are granted.'}<br>
+          <small>Go to Settings > Safari > Camera > Allow</small>
+          <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="initializeQRScanner()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Try Again
+          </button>
+        </div>
+      `);
+    });
+  });
+}
+
+function startQRScanner() {
+  html5QrcodeInstance = new Html5Qrcode('qrScanner');
+  
+  // Mobile-responsive QR box configuration
+  const isMobile = window.innerWidth <= 768;
+  const config = {
+    fps: 10,
+    qrbox: isMobile ? { width: 200, height: 200 } : { width: 250, height: 250 },
+    aspectRatio: 1.0,
+    supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA]
+  };
+
+  // Try different camera configurations - prioritize back camera on mobile
+  const cameraConfigs = isMobile ? [
+    { facingMode: "environment" }, // Back camera (preferred on mobile)
+    { facingMode: "user" },         // Front camera
+    "auto"                          // Auto-select
+  ] : [
+    { facingMode: "environment" }, // Back camera
+    { facingMode: "user" },         // Front camera
+    "auto"                          // Auto-select
+  ];
+
+  let cameraIndex = 0;
+
+  function tryNextCamera() {
+    if (cameraIndex >= cameraConfigs.length) {
+      $('#qrScanner').html(`
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Unable to access camera. Please ensure camera permissions are granted and try again.
+          <br><small class="text-muted">Device: ${navigator.userAgent.includes('Mobile') ? 'Mobile' : 'Desktop'}</small>
+          <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="initializeQRScanner()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Try Again
+          </button>
+        </div>
+      `);
+      return;
+    }
+
+    html5QrcodeInstance.start(
+      cameraConfigs[cameraIndex],
+      config,
+      function(decodedText, decodedResult) {
+        $('#qrScanResult').html(`
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            QR Code detected! Processing...
+          </div>
+        `);
+        
+        // Stop scanning after successful scan
+        html5QrcodeInstance.stop().then(() => {
+          processQRCode(decodedText);
+        }).catch(err => {
+          console.log("Error stopping scanner:", err);
+          processQRCode(decodedText);
+        });
+      },
+      function(errorMessage) {
+        // Handle scan errors silently - this is normal during scanning
+      }
+    ).catch(err => {
+      console.log(`Camera ${cameraIndex} failed:`, err);
+      // Show more detailed error for mobile debugging
+      if (cameraIndex === 0 && isMobile) {
+        $('#qrScanResult').html(`
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Trying back camera... If this fails, please ensure camera permissions are granted in Safari settings.
+          </div>
+        `);
+      }
+      cameraIndex++;
+      tryNextCamera();
+    });
+  }
+
+  tryNextCamera();
+}
+
+function processQRCode(qrData) {
+  try {
+    // Check if it's a URL with stock information
+    if (qrData.includes('/qr/confirm/') || qrData.includes('/qr/generate/') || qrData.includes('stock_qr_apply')) {
+      // First, try to extract from new QR confirm URL pattern
+      const confirmMatch = qrData.match(/\/qr\/confirm\/([^\/]+)\//);
+      if (confirmMatch) {
+        const token = confirmMatch[1];
+        // Redirect to the dedicated confirm page so the normal auth + flow runs
+        window.location.href = `/qr/confirm/${token}/`;
+        return;
+      } else {
+        // Legacy: Extract product ID from URL
+        const productIdMatch = qrData.match(/\/qr\/generate\/(\d+)/);
+        if (productIdMatch) {
+          const productId = parseInt(productIdMatch[1]);
+          populateStockFormFromQR(productId);
+        } else {
+          // Try to extract from token-based URL
+          const tokenMatch = qrData.match(/[?&]t=([^&]+)/);
+          if (tokenMatch) {
+            fetchQRDataFromToken(tokenMatch[1]);
+          } else {
+            showQRError('Unable to extract product information from QR code.');
+          }
+        }
+      }
+    } else {
+      showQRError('Invalid QR code format. Please scan a valid stock QR code.');
+    }
+  } catch (e) {
+    showQRError('Error processing QR code: ' + e.message);
+  }
+}
+
+function populateStockFormFromQR(productId) {
+  const product = products.find(p => p.product_id == productId);
+  if (product) {
+    // Find the first empty stock item or create a new one
+    let $targetItem = $('.stock-item').first();
+    let $productSelect = $targetItem.find('.stock-product-select');
+    let $quantityInput = $targetItem.find('.stock-quantity');
+    
+    // If first item already has a product, add a new item
+    if ($productSelect.val()) {
+      $('#addStockItemBtn').click();
+      $targetItem = $('.stock-item').last();
+      $productSelect = $targetItem.find('.stock-product-select');
+      $quantityInput = $targetItem.find('.stock-quantity');
+    }
+    
+    // Populate the form
+    $productSelect.val(productId).trigger('change');
+    $quantityInput.val(1); // Default quantity
+    
+    // Close modal
+    $('#qrScannerModal').modal('hide');
+    
+    // Show success message
+    $('#addStockFormAlert').html(`
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        Product "${product.name}" added from QR scan. You can modify the quantity and add more items.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `);
+    
+    // Focus on quantity input for easy editing
+    setTimeout(() => $quantityInput.focus(), 100);
+    
+  } else {
+    showQRError('Product not found in inventory.');
+  }
+}
+
+function fetchQRDataFromToken(token) {
+  // Make a request to decode the token and get the product information
+  fetch(`{% url 'stock_qr_decode' %}?t=${token}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success && data.items.length > 0) {
+        // Populate form with decoded items
+        populateStockFormFromQRData(data.items);
+        $('#qrScanResult').html(`
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            QR data processed successfully! Form populated with ${data.items.length} item(s).
+          </div>
+        `);
+        setTimeout(() => $('#qrScannerModal').modal('hide'), 1000);
+      } else {
+        showQRError(data.message || 'No valid items found in QR code.');
+      }
+    })
+    .catch(error => {
+      showQRError('Error processing QR token: ' + error.message);
+    });
+}
+
+function fetchQRDataFromConfirmToken(token) {
+  // Decode the QR confirm token to get product information
+  // We'll make a request to decode the token and get the product data
+  fetch(`/qr/decode-token/?token=${encodeURIComponent(token)}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success && data.product_id) {
+        // Use the product ID to populate the form
+        populateStockFormFromQR(data.product_id);
+        $('#qrScanResult').html(`
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            QR code processed successfully! Product added to form.
+          </div>
+        `);
+        setTimeout(() => $('#qrScannerModal').modal('hide'), 1000);
+      } else {
+        showQRError(data.message || 'Unable to decode QR token.');
+      }
+    })
+    .catch(error => {
+      showQRError('Error processing QR token: ' + error.message);
+    });
+}
+
+function populateStockFormFromQRData(items) {
+  items.forEach((item, index) => {
+    // For the first item, use existing form; for others, add new items
+    let $targetItem, $productSelect, $quantityInput, $supplierInput;
+    
+    if (index === 0) {
+      $targetItem = $('.stock-item').first();
+    } else {
+      // Add new item if needed
+      $('#addStockItemBtn').click();
+      $targetItem = $('.stock-item').last();
+    }
+    
+    $productSelect = $targetItem.find('.stock-product-select');
+    $quantityInput = $targetItem.find('.stock-quantity');
+    $supplierInput = $targetItem.find('.stock-supplier');
+    
+    // Populate the form
+    $productSelect.val(item.product_id).trigger('change');
+    $quantityInput.val(item.quantity || 1);
+    $supplierInput.val(item.supplier || '');
+  });
+  
+  // Show success message
+  const itemNames = items.map(item => item.name).join(', ');
+  $('#addStockFormAlert').html(`
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle me-2"></i>
+      Products "${itemNames}" added from QR scan. You can modify quantities and suppliers as needed.
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  `);
+}
+
+function showQRError(message) {
+  $('#qrScanResult').html(`
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      ${message}
+    </div>
+  `);
+}
+
+function stopQRScanner() {
+  if (html5QrcodeInstance) {
+    html5QrcodeInstance.stop().then(() => {
+      html5QrcodeInstance.clear();
+    }).catch(err => {
+      console.log("Error stopping scanner:", err);
+    });
+    html5QrcodeInstance = null;
+  }
+}
+function populateProductSelect(sel){
+  console.log('populateProductSelect called with selector:', sel); // Debug log
+  console.log('Products array length:', products.length); // Debug log
+  const $select=$(sel);
+  $select.html('<option value="">Select a fruit</option>');
+  products.forEach(product=>{
+    const variant=product.variant?`(${product.variant})`:''; const size=product.size?`(${product.size})`:'';
+    const option=$(`<option value="${product.product_id}" data-name="${product.name}" data-variant="${product.variant||''}" data-size="${product.size||''}" data-price="${product.price||0}" data-stock="${product.stock||0}">${product.name} ${variant} ${size}</option>`);
+    $select.append(option);
+  });
+  if(!$select.hasClass('select2-hidden-accessible')){
+    $select.select2({placeholder:'Search and select a fruit...',allowClear:true,width:'100%',dropdownParent:$select.closest('.card-modern')});
+  } else { $select.trigger('change.select2'); }
+  console.log('Product select populated with', products.length, 'products'); // Debug log
+}
+function validateStockItems(){ let ok=true; $('.stock-item').each(function(){ const p=$(this).find('.stock-product-select').val(); const q=$(this).find('.stock-quantity').val(); if(!p||!q||q<1){ ok=false; return false; } }); $('#saveStockBtn').prop('disabled', !ok); return ok; }
+function updateCurrentStock(selectEl){ const pid=$(selectEl).val(); const $item=$(selectEl).closest('.stock-item'); const $disp=$item.find('.stock-indicator'); if(pid){ const product=products.find(p=>p.product_id==pid); if(product){ $disp.text(`Current Stock: ${product.stock||0} boxes`);} } else { $disp.text(''); } }
+
+async function updateBatchIdPreview(stockItem) {
+  const $item = $(stockItem);
+  const productId = $item.find('.stock-product-select').val();
+  const quantity = parseInt($item.find('.stock-quantity').val()) || 0;
+  const $batchDisplay = $item.find('.batch-id-display');
+  
+  if (!productId || quantity <= 0) {
+    $batchDisplay.text('Select a fruit and enter quantity to see batch ID');
+    $batchDisplay.removeClass('text-success fw-bold').addClass('text-muted');
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/qr/next-batch-sequence/${productId}/`, {
+      method: 'GET',
+      headers: {
+        'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val(),
+      }
+    });
+    const data = await response.json();
+    
+    if (data.success) {
+      const nextSeq = data.next_sequence;
+      const baseBatchId = data.base_batch_id;
+      
+      if (quantity === 1) {
+        // Single box
+        const batchId = baseBatchId + nextSeq.toString().padStart(2, '0');
+        $batchDisplay.text(batchId);
+      } else {
+        // Multiple boxes - show range
+        const startBatchId = baseBatchId + nextSeq.toString().padStart(2, '0');
+        const endSeq = nextSeq + quantity - 1;
+        const endBatchId = baseBatchId + endSeq.toString().padStart(2, '0');
+        $batchDisplay.text(startBatchId + ' to ' + endBatchId);
+      }
+      $batchDisplay.removeClass('text-muted').addClass('text-success fw-bold');
+    } else {
+      $batchDisplay.text('Error calculating batch ID');
+      $batchDisplay.removeClass('text-success fw-bold').addClass('text-danger');
+    }
+  } catch (error) {
+    console.error('Error fetching batch sequence:', error);
+    $batchDisplay.text('Error calculating batch ID');
+    $batchDisplay.removeClass('text-success fw-bold').addClass('text-danger');
+  }
+}
+
+$(document).ready(function(){
+  $('#stockDateDisplay').val(new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}));
+  $('#stockDate').val(new Date().toISOString().split('T')[0]);
+  loadProducts();
+
+  $(document).on('change','.stock-product-select', function(){ 
+    updateCurrentStock(this); 
+    validateStockItems(); 
+    updateBatchIdPreview($(this).closest('.stock-item'));
+  });
+  $(document).on('input','.stock-quantity', function(){
+    validateStockItems();
+    updateBatchIdPreview($(this).closest('.stock-item'));
+  });
+
+  // QR Scanner functionality
+  $('#scanQRBtn').on('click', function(){
+    const modal = new bootstrap.Modal(document.getElementById('qrScannerModal'));
+    modal.show();
+  });
+
+  // Initialize QR scanner when modal is shown
+  $('#qrScannerModal').on('shown.bs.modal', function(){
+    // Reset the scanner area
+    $('#qrScanner').html(`
+      <div class="text-center text-muted">
+        <i class="bi bi-camera" style="font-size: 2rem;"></i>
+        <p class="mt-2">Initializing camera...</p>
+      </div>
+    `);
+    $('#qrScanResult').html('');
+    
+    // Initialize scanner after a short delay
+    setTimeout(initializeQRScanner, 500);
+  });
+
+  // Stop scanner when modal is hidden
+  $('#qrScannerModal').on('hidden.bs.modal', function(){
+    stopQRScanner();
+  });
+
+  $('#addStockItemBtn').on('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('Add Another Product button clicked - Event received!'); // Debug log
+    
+    const html=`<div class="stock-item mb-3 p-3 border rounded"><div class="row"><div class="col-md-4"><label class="form-label" style="visibility:hidden;height:0;margin:0;padding:0;">Fruit</label><select class="form-select stock-product-select" required><option value="">Select a fruit</option></select><div class="stock-indicator text-muted small mt-1"></div></div><div class="col-md-3"><label class="form-label" style="visibility:hidden;height:0;margin:0;padding:0;">Boxes to Add</label><input type="number" class="form-control stock-quantity" min="1" required></div><div class="col-md-3"><label class="form-label" style="visibility:hidden;height:0;margin:0;padding:0;">Supplier</label><input type="text" class="form-control stock-supplier" placeholder="Enter supplier name"></div><div class="col-md-2"><label class="form-label">&nbsp;</label><button type="button" class="btn btn-danger btn-sm d-block w-100 remove-stock-item"><i class="bi bi-trash"></i> Remove</button></div></div><div class="row mt-2"><div class="col-12"><label class="form-label small">Batch ID Preview</label><div class="batch-id-preview p-2 bg-light border rounded" style="font-family: 'Courier New', monospace; font-size: 0.8rem;"><span class="batch-id-display text-muted">Select a product and enter quantity to see batch ID</span></div></div></div></div>`;
+    $('#stockItemsContainer').append(html); 
+    console.log('New item added, populating product select'); // Debug log
+    populateProductSelect($('#stockItemsContainer .stock-item:last .stock-product-select'));
+  });
+  $(document).on('click','.remove-stock-item', function(){ $(this).closest('.stock-item').remove(); if($('.stock-item').length===1){ $('.remove-stock-item').hide(); } validateStockItems(); });
+
+  $('#saveStockBtn').on('click', function(){
+    if(!validateStockItems()){
+      $('#addStockFormAlert').html('<div class="alert alert-danger alert-dismissible fade show" role="alert">Please fill in all required fields.<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      return;
+    }
+    const items=[];
+    $('.stock-item').each(function(){
+      const p=$(this).find('.stock-product-select');
+      const q=$(this).find('.stock-quantity');
+      const s=$(this).find('.stock-supplier');
+      if(p.val()&&q.val()){
+        const supplierValue = s.val().trim()||'';
+        console.log('DEBUG: Frontend supplier value:', supplierValue, 'Length:', supplierValue.length);
+        items.push({product_id:p.val(), quantity:parseInt(q.val()), supplier:supplierValue});
+      }
+    });
+    const data={ action:'add_stock', items: JSON.stringify(items), date_added: $('#stockDate').val(), csrfmiddlewaretoken: csrftoken };
+    $.ajax({
+      url: "{% url 'handle_product_post' %}", method:'POST', data:data,
+      success:function(resp){
+        if(resp.success){
+          $('#addStockFormAlert').html('<div class="alert alert-success alert-dismissible fade show" role="alert">Stock added successfully!<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+          const redirectUrl = "{% url 'products_inventory' %}";
+          setTimeout(function(){ window.location.href = redirectUrl; }, 800);
+        } else {
+          $('#addStockFormAlert').html('<div class="alert alert-danger alert-dismissible fade show" role="alert">'+resp.message+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        }
+      },
+      error:function(){
+        $('#addStockFormAlert').html('<div class="alert alert-danger alert-dismissible fade show" role="alert">Error adding stock. Please try again.<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+    });
+  });
+
+  // Handle QR product pre-selection
+  {% if qr_product %}
+  setTimeout(function() {
+    const $firstSelect = $('.stock-product-select').first();
+    $firstSelect.val('{{ qr_product.product_id|default:"" }}').trigger('change');
+    
+    // Lock the product selection if accessed via QR scan
+    {% if qr_product.locked %}
+    $firstSelect.prop('disabled', true);
+    $firstSelect.addClass('bg-light');
+    {% endif %}
+    
+    // Ensure Add Another Product button is enabled and visible
+    const $addButton = $('#addStockItemBtn');
+    console.log('Add Another Product button state:', {
+      exists: $addButton.length > 0,
+      visible: $addButton.is(':visible'),
+      enabled: !$addButton.prop('disabled'),
+      clickable: $addButton.css('pointer-events') !== 'none'
+    });
+    
+    $('#addStockFormAlert').html(`
+      <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <i class="bi bi-qr-code me-2"></i>
+        Product "{{ qr_product.name|default:"" }}" pre-selected from QR scan.{% if qr_product.locked %} Product is locked and cannot be changed.{% endif %} You can modify the quantity and add more items.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `);
+  }, 1000);
+  {% endif %}
+
+  // Stickers section logic
+  let allProducts=[];
+  async function loadAllProducts(){ try{ const resp=await fetch('/api/products/active/',{headers:{'X-Requested-With':'XMLHttpRequest'}}); if(!resp.ok) throw new Error('Network error'); const data=await resp.json(); if(data.success){ allProducts=data.data; populateFruitList(); } }catch(e){ console.error('Load products error:', e); } }
+  // Stickers helpers removed from this page
+  loadAllProducts();
+});
+</script>
+</body>
+</html>
+
+

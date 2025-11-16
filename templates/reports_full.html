@@ -1,0 +1,2597 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockWise - Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/modern-inventory.css' %}">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #e0e7ff;
+            --secondary: #f8fafc;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --sidebar-width: 280px;
+            --header-height: 80px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar - Same as other pages */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+        }
+
+        .sidebar-brand i {
+            font-size: 2rem;
+            margin-right: 0.75rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem;
+            border-radius: 12px;
+        }
+
+        .sidebar-nav {
+            padding: 1.5rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray-400);
+            padding: 0 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.5rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-radius: 0;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--primary-light);
+            border-right: 3px solid var(--primary);
+        }
+
+        .nav-link i {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            width: 1.5rem;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            background: var(--gray-50);
+            padding: 1rem;
+            overflow-x: auto;
+            width: calc(100% - var(--sidebar-width));
+            box-sizing: border-box;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            height: var(--header-height);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-left h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 0;
+        }
+
+        .header-subtitle {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            border: 2px solid var(--primary-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-avatar:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 2rem;
+        }
+
+        /* Report Filters */
+        .filters-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            margin-bottom: 2rem;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h3 {
+            color: var(--gray-800);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--gray-600);
+            font-size: 1rem;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-item {
+            background: white;
+            border: 2px solid var(--gray-100);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .report-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .report-item.comprehensive {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+            border-color: var(--primary);
+        }
+
+        .report-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.75rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .stock-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .movement-icon { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .batch-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .turnover-icon { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .supplier-icon { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .comprehensive-icon { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+
+        .report-content h6 {
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .report-content p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-report {
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            flex: 1;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-report:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-report.view {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-report.view:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-report.pdf {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-report.pdf:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-report.comprehensive-btn {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+
+        .btn-report.comprehensive-btn:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .stat-card.primary::before { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+        .stat-card.success::before { background: linear-gradient(90deg, var(--success), #059669); }
+        .stat-card.warning::before { background: linear-gradient(90deg, var(--warning), #d97706); }
+        .stat-card.danger::before { background: linear-gradient(90deg, var(--danger), #dc2626); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .stat-icon.success { background: linear-gradient(135deg, var(--success), #059669); }
+        .stat-icon.warning { background: linear-gradient(135deg, var(--warning), #d97706); }
+        .stat-icon.danger { background: linear-gradient(135deg, var(--danger), #dc2626); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* Enhanced Chart Styling */
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin: 0;
+        }
+
+        .chart-subtitle {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            margin-bottom: 0;
+        }
+
+        /* Professional Stats Cards */
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .stat-card.primary::before { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+        .stat-card.success::before { background: linear-gradient(90deg, var(--success), #059669); }
+        .stat-card.warning::before { background: linear-gradient(90deg, var(--warning), #d97706); }
+        .stat-card.danger::before { background: linear-gradient(90deg, var(--danger), #dc2626); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .stat-icon.success { background: linear-gradient(135deg, var(--success), #059669); }
+        .stat-icon.warning { background: linear-gradient(135deg, var(--warning), #d97706); }
+        .stat-icon.danger { background: linear-gradient(135deg, var(--danger), #dc2626); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* Professional Filters */
+        .filters-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            margin-bottom: 2rem;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        /* Professional Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .btn-modern {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-modern.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-modern.success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .btn-modern.warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        .btn-modern.warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        /* Professional Tab Styling */
+        .nav-tabs {
+            border-bottom: 2px solid var(--gray-200);
+            margin-bottom: 0;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 0;
+            color: var(--gray-600);
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+            transition: all 0.2s ease;
+            background: transparent;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+            border-bottom-color: var(--primary-light);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary);
+            background: var(--primary-light);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-tabs .nav-link i {
+            font-size: 1rem;
+        }
+
+        .tab-content {
+            background: white;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .tab-pane {
+            padding: 0;
+        }
+
+        /* Enhanced Table Styling */
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+            font-weight: 600;
+            color: var(--gray-700);
+            padding: 1rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+            vertical-align: middle;
+            font-weight: 500;
+        }
+
+        .table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Cashbook Report Styles */
+        .cashbook-header {
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .cashbook-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .cashbook-account-info {
+            flex: 1;
+        }
+
+        .account-details {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .cashbook-logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 2;
+            justify-content: center;
+        }
+
+        .cashbook-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-light) 0%, white 100%);
+        }
+
+        .logo-text {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            line-height: 1;
+        }
+
+        .logo-year {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-top: 2px;
+        }
+
+        .cashbook-title {
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-top: 0.5rem;
+        }
+
+        .organization {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+        }
+
+        .cashbook-actions {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-print-cashbook {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-print-cashbook:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .cashbook-header-bottom {
+            padding: 1.5rem 2rem;
+            background: var(--gray-50);
+        }
+
+        .report-info {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .info-item {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .info-item strong {
+            color: var(--gray-800);
+        }
+
+        /* Professional Table Styles */
+        .cashbook-table-container {
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .cashbook-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .cashbook-table thead th {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-300);
+            padding: 1rem 0.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            text-align: left;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cashbook-table tbody td {
+            border: 1px solid var(--gray-200);
+            padding: 0.75rem;
+            vertical-align: middle;
+            color: var(--gray-700);
+        }
+
+        .cashbook-table tbody tr:nth-child(even) {
+            background: var(--gray-50);
+        }
+
+        .cashbook-table tbody tr:hover {
+            background: var(--primary-light);
+            cursor: pointer;
+        }
+
+        .cashbook-table tbody tr.clickable {
+            cursor: pointer;
+        }
+
+        .cashbook-table tbody tr.clickable:hover {
+            background: var(--primary-light);
+        }
+
+        /* Modal Styles */
+        .report-modal .modal-dialog {
+            max-width: 800px;
+        }
+
+        .report-modal .modal-header {
+            background: var(--primary);
+            color: white;
+        }
+
+        .report-modal .modal-body {
+            padding: 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-section h6 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        /* Financial columns alignment */
+        .cashbook-table .amount-col {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .cashbook-table .date-col {
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cashbook-table .reference-col {
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+        }
+
+        /* Currency formatting */
+        .currency {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .currency::before {
+            content: "₱";
+            margin-right: 2px;
+        }
+
+        /* Detailed Transactions Styles */
+        .detailed-transactions-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .transaction-summary-card {
+            background: linear-gradient(135deg, var(--primary-light) 0%, white 100%);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .transaction-summary-card .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 1rem;
+        }
+
+        .transaction-summary-card .card-header i {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .transaction-summary-card .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .itemized-details-section {
+            background: var(--gray-50);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .section-title {
+            color: var(--gray-800);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* Enhanced table styling for detailed views */
+        .cashbook-table .batch-ids {
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            color: var(--gray-600);
+            max-width: 120px;
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .cashbook-table .customer-info {
+            max-width: 100px;
+            word-break: break-word;
+            font-size: 0.85rem;
+        }
+
+        .cashbook-table .address-info {
+            max-width: 120px;
+            word-break: break-word;
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .cashbook-table .date-col {
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .cashbook-table .reference-col {
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .cashbook-table .amount-col {
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        /* Compact table styling */
+        .cashbook-table {
+            font-size: 0.8rem;
+        }
+
+        .cashbook-table thead th {
+            padding: 0.5rem 0.3rem;
+            font-size: 0.75rem;
+        }
+
+        .cashbook-table tbody td {
+            padding: 0.4rem 0.3rem;
+            font-size: 0.8rem;
+        }
+
+        /* Remove horizontal scroll */
+        .cashbook-table-container {
+            overflow-x: visible;
+        }
+
+        /* Ensure table fits in viewport */
+        .cashbook-table {
+            min-width: auto;
+            width: 100%;
+        }
+
+        /* Status badges for detailed transactions */
+        .status-completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-pending {
+            background: var(--warning);
+            color: white;
+        }
+
+        .status-cancelled {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .main-content {
+                padding: 0.5rem;
+            }
+            
+            .reports-container {
+                padding: 1.5rem;
+            }
+            
+            .reports-controls-section {
+                padding: 1rem;
+            }
+            
+            .summary-card {
+                padding: 1rem;
+            }
+            
+            .summary-card .card-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .summary-card .card-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 0.5rem;
+            }
+
+            .header {
+                padding: 0 1rem;
+            }
+
+            .reports-container {
+                padding: 1rem;
+            }
+
+            .reports-controls-section {
+                padding: 1rem;
+            }
+
+            .reports-controls-section .row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .date-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .action-buttons {
+                justify-content: center;
+            }
+
+            .summary-card {
+                margin-bottom: 1rem;
+                padding: 1rem;
+            }
+
+            .summary-card .card-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .summary-card .card-value {
+                font-size: 1.3rem;
+            }
+
+            .tabs-section .nav-link {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            /* Make table even more compact on mobile */
+            .cashbook-table {
+                font-size: 0.7rem;
+            }
+
+            .cashbook-table thead th {
+                padding: 0.3rem 0.2rem;
+                font-size: 0.65rem;
+            }
+
+            .cashbook-table tbody td {
+                padding: 0.3rem 0.2rem;
+                font-size: 0.7rem;
+            }
+
+            .cashbook-table .batch-ids {
+                font-size: 0.6rem;
+                max-width: 80px;
+            }
+
+            .cashbook-table .customer-info {
+                max-width: 80px;
+                font-size: 0.7rem;
+            }
+
+            .cashbook-table .address-info {
+                max-width: 80px;
+                font-size: 0.65rem;
+            }
+
+            /* Stack summary cards vertically on mobile */
+            .row.mb-4 {
+                margin-bottom: 1rem !important;
+            }
+
+            .col-md-3 {
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0.25rem;
+            }
+            
+            .cashbook-header-top {
+                padding: 0.5rem;
+            }
+            
+            .cashbook-header-bottom {
+                padding: 0.5rem;
+            }
+            
+            .detailed-transactions-container {
+                padding: 0.25rem;
+            }
+            
+            .main-title {
+                font-size: 1.5rem;
+            }
+            
+            .transaction-summary-card {
+                padding: 1rem;
+            }
+            
+            .transaction-summary-card .card-value {
+                font-size: 1rem;
+            }
+        }
+
+        /* Reports Container Styling */
+        .reports-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+        }
+
+        /* Reports Controls Section */
+        .reports-controls-section {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .date-range-section .form-label {
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .date-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        /* Summary Cards Section */
+        .summary-cards-section {
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .summary-card .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .revenue-card .card-icon {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+        }
+
+        .transactions-card .card-icon {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .items-card .card-icon {
+            background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+        }
+
+        .average-card .card-icon {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+        }
+
+        .summary-card .card-content {
+            flex: 1;
+        }
+
+        .summary-card .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .summary-card .card-label {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            margin-bottom: 2rem;
+        }
+
+        /* Tabs Section */
+        .tabs-section {
+            margin-bottom: 2rem;
+        }
+
+        .tabs-section .nav-tabs {
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .tabs-section .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--gray-600);
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .tabs-section .nav-link:hover {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tabs-section .nav-link.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            background: none;
+        }
+
+        /* Chart Preview Styling */
+        .chart-previews {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .chart-preview-item {
+            background: var(--gray-50);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid var(--gray-200);
+            transition: all 0.2s ease;
+        }
+
+        .chart-preview-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .preview-header h5 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .preview-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .preview-chart {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .preview-description {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            text-align: center;
+        }
+
+
+        .btn-modern {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-modern.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-modern.success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .btn-modern.warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header {
+                padding: 0 1rem;
+            }
+
+            /* Mobile menu toggle button - SHOW ON MOBILE */
+            #mobileMenuToggle {
+                display: flex !important;
+                background: #007bff !important;
+                border: 2px solid #000000 !important;
+                color: #ffffff !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                position: relative !important;
+                z-index: 9999 !important;
+            }
+
+            .content-area {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Desktop - Hide mobile menu button */
+        @media (min-width: 769px) {
+            #mobileMenuToggle {
+                display: none !important;
+            }
+        }
+
+        // Add custom CSS for inventory report modals
+        $('<style>').text(`
+            .inventory-report-summary {
+                background: #f8f9fa;
+                padding: 1.5rem;
+                border-radius: 12px;
+                margin-bottom: 1.5rem;
+            }
+            .inventory-summary-card {
+                text-align: center;
+                padding: 1.25rem;
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                margin-bottom: 1rem;
+            }
+            .inventory-summary-card h6 {
+                margin-bottom: 0.75rem;
+                color: #6c757d;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                font-weight: 600;
+            }
+            .inventory-summary-value {
+                font-size: 1.75rem;
+                font-weight: bold;
+                color: #495057;
+            }
+            #inventoryReportModal .modal-dialog {
+                max-width: 95%;
+            }
+            #inventoryReportModal .table {
+                font-size: 0.9rem;
+            }
+            #inventoryReportModal .modal-header {
+                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                color: white;
+                border-radius: 0.5rem 0.5rem 0 0;
+            }
+            #inventoryReportModal .btn-close {
+                filter: invert(1);
+            }
+        `).appendTo('head');
+
+        // Report Details Modal (existing modal, no change here)
+        <div class="modal fade report-modal" id="reportDetailsModal" tabindex="-1" aria-labelledby="reportDetailsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="reportDetailsModalLabel">Report Details</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="reportDetailsContent">
+                        <!-- Content will be populated dynamically -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        /* Print Styles */
+        @media print {
+            /* Hide sidebar, header, and controls */
+            .sidebar,
+            .main-header,
+            .reports-controls-section,
+            .action-buttons,
+            .nav-tabs,
+            button,
+            .btn {
+                display: none !important;
+            }
+            
+            /* Adjust layout for print */
+            .app-container {
+                display: block;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 0;
+            }
+            
+            .reports-container {
+                padding: 0;
+                margin: 0;
+            }
+            
+            /* Ensure tables are visible */
+            .tab-content {
+                display: block !important;
+            }
+            
+            .tab-pane {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <a href="{% url 'dashboard' %}" class="sidebar-brand">
+                    <i class="bi bi-basket-fill"></i>
+                    StockWise
+                </a>
+        </div>
+
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <div class="nav-item">
+                        <a href="{% url 'dashboard' %}" class="nav-link">
+                            <i class="bi bi-speedometer2"></i>
+                            Dashboard
+                        </a>
+                </div>
+                    <div class="nav-item">
+                        <a href="{% url 'products_inventory' %}" class="nav-link">
+                            <i class="bi bi-basket"></i>
+                            Inventory
+                        </a>
+                </div>
+                    <div class="nav-item">
+                        <a href="{% url 'sales' %}" class="nav-link">
+                            <i class="bi bi-cart"></i>
+                            Sales
+                        </a>
+            </div>
+        </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reports</div>
+                    <div class="nav-item">
+                        <a href="{% url 'reports' %}" class="nav-link active">
+                            <i class="bi bi-table"></i>
+                            Reports
+                        </a>
+            </div>
+        </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <div class="nav-item">
+                        <a href="{% url 'profile' %}" class="nav-link">
+                            <i class="bi bi-person"></i>
+                            Profile
+                        </a>
+                    </div>
+                    {% if app_role == 'admin' %}
+                    <div class="nav-item">
+                        <a href="{% url 'sms_settings' %}" class="nav-link">
+                            <i class="bi bi-chat-dots"></i>
+                            SMS Settings
+                        </a>
+                    </div>
+                    {% endif %}
+                    <div class="nav-item">
+                        <a href="{% url 'logout' %}" class="nav-link">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Reports</h1>
+                    <p class="header-subtitle">Sales and inventory data analysis</p>
+                </div>
+                <div class="header-right">
+                    <!-- Mobile Menu Toggle Button -->
+                    <button id="mobileMenuToggle" class="btn btn-outline-secondary btn-sm me-3 mobile-menu-btn" style="min-width: 44px; min-height: 44px; display: flex !important; align-items: center; justify-content: center; background: #007bff !important; border: 2px solid #000000 !important; color: #ffffff !important; position: relative; z-index: 9999;">
+                        <i class="bi bi-list" style="font-size: 1.2rem;"></i>
+                        <span class="ms-1">Menu</span>
+                    </button>
+
+                    <div class="dropdown">
+                        <img src="https://via.placeholder.com/40" alt="User" class="user-avatar" data-bs-toggle="dropdown">
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Main Content Layout -->
+
+                <!-- Custom Date Range Modal -->
+                <div class="modal fade" id="customRangeModal" tabindex="-1" aria-labelledby="customRangeModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="customRangeModalLabel">Select Custom Date Range</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label for="customStart" class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" id="customStart">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="customEnd" class="form-label">End Date</label>
+                                    <input type="date" class="form-control" id="customEnd">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" id="applyCustomRange">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <!-- Main Content Layout -->
+                <div class="reports-container">
+                    <!-- Controls Section -->
+                    <div class="reports-controls-section">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="date-range-section">
+                                    <label class="form-label fw-bold">DATE RANGE</label>
+                                    <div class="date-input-group">
+                                        <select class="form-select" id="dateRange">
+                                            <option value="today">Today</option>
+                                            <option value="week">This Week</option>
+                                            <option value="month">This Month</option>
+                                            <option value="custom">Custom Range</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="action-buttons">
+                                    <button type="button" class="btn btn-modern primary" id="generateReport">
+                                        <i class="bi bi-bar-chart"></i> Generate Report
+                                    </button>
+                                    <button type="button" class="btn btn-success me-2" onclick="exportCompletePDF()">
+                                        <i class="bi bi-file-pdf"></i> Export PDF
+                                    </button>
+                                    <button type="button" class="btn btn-primary" onclick="window.print()">
+                                        <i class="bi bi-printer"></i> Print Report
+                                    </button>
+                            </div>
+                            </div>
+                        </div>
+                            </div>
+
+
+                    <!-- Summary Cards Section -->
+                    <div class="summary-cards-section">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="summary-card revenue-card">
+                                    <div class="card-icon">
+                                        <i class="bi bi-currency-dollar"></i>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="card-value" id="statTotalRevenue">₱0.00</div>
+                                        <div class="card-label">TOTAL REVENUE</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="summary-card transactions-card">
+                                    <div class="card-icon">
+                                        <i class="bi bi-cart"></i>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="card-value" id="statTransactions">0</div>
+                                        <div class="card-label">TOTAL TRANSACTIONS</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="summary-card items-card">
+                                    <div class="card-icon">
+                                        <i class="bi bi-boxes"></i>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="card-value" id="statItemsSold">0</div>
+                                        <div class="card-label">ITEMS SOLD</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="summary-card average-card">
+                                    <div class="card-icon">
+                                        <i class="bi bi-graph-up"></i>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="card-value" id="statAvgOrder">₱0.00</div>
+                                        <div class="card-label">AVERAGE SALE</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                            
+                            <!-- Tab Navigation -->
+                    <div class="tabs-section">
+                            <ul class="nav nav-tabs" id="reportsTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales" type="button" role="tab" aria-controls="sales" aria-selected="true">
+                                        <i class="bi bi-graph-up me-2"></i>Sales Summary
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab" aria-controls="products" aria-selected="false">
+                                        <i class="bi bi-star me-2"></i>Top Products
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button" role="tab" aria-controls="inventory" aria-selected="false">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>Low Stock
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="transactions-tab" data-bs-toggle="tab" data-bs-target="#transactions" type="button" role="tab" aria-controls="transactions" aria-selected="false">
+                                        <i class="bi bi-receipt me-2"></i>Transactions
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button" role="tab" aria-controls="reports" aria-selected="false">
+                                        <i class="bi bi-graph-up me-2"></i>Product Performance
+                                    </button>
+                                </li>
+                            </ul>
+                    </div>
+
+                            <!-- Tab Content -->
+                            <div class="tab-content" id="reportsTabContent">
+                                <!-- Sales Summary Tab -->
+                                <div class="tab-pane fade show active" id="sales" role="tabpanel" aria-labelledby="sales-tab">
+                                    <div class="cashbook-table-container table-responsive-wrapper mt-3">
+                                        <table class="cashbook-table table-mobile-card">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Product</th>
+                                                    <th>Reference</th>
+                                                    <th>Quantity</th>
+                                                    <th>Revenue</th>
+                                                    <th>Profit</th>
+                                                    <th>Balance</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="summaryBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Top Products Tab -->
+                                <div class="tab-pane fade" id="products" role="tabpanel" aria-labelledby="products-tab">
+                                    <div class="cashbook-table-container table-responsive-wrapper mt-3">
+                                        <table class="cashbook-table table-mobile-card">
+                                            <thead>
+                                                <tr>
+                                                    <th>Rank</th>
+                                                    <th>Product</th>
+                                                    <th>Size</th>
+                                                    <th>Boxes Sold</th>
+                                                    <th>Revenue</th>
+                                                    <th>Performance</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="topBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Low Stock Tab -->
+                                <div class="tab-pane fade" id="inventory" role="tabpanel" aria-labelledby="inventory-tab">
+                                    <div class="cashbook-table-container table-responsive-wrapper mt-3">
+                                        <table class="cashbook-table table-mobile-card">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Product</th>
+                                                    <th>Size</th>
+                                                    <th>Current Stock</th>
+                                                    <th>Price</th>
+                                                    <th>Status</th>
+                                                    <th>Action Required</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="lowBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Transactions Tab -->
+                                <div class="tab-pane fade" id="transactions" role="tabpanel" aria-labelledby="transactions-tab">
+                                    <div class="detailed-transactions-container mt-3">
+                                        <!-- Transaction Summary Cards -->
+                                        <div class="stats-grid mb-4">
+                                            <div class="stat-card">
+                                                <div class="card-header">
+                                                    <i class="bi bi-receipt"></i>
+                                                    <span>Total Transactions</span>
+                                                </div>
+                                                <div class="card-value" id="totalTransactionsCount">0</div>
+                                            </div>
+                                            <div class="stat-card">
+                                                <div class="card-header">
+                                                    <i class="bi bi-currency-dollar"></i>
+                                                    <span>Total Revenue</span>
+                                                </div>
+                                                <div class="card-value" id="totalRevenueAmount">₱0.00</div>
+                                            </div>
+                                            <div class="stat-card">
+                                                <div class="card-header">
+                                                    <i class="bi bi-percent"></i>
+                                                    <span>Total VAT</span>
+                                                </div>
+                                                <div class="card-value" id="totalVATAmount">₱0.00</div>
+                                            </div>
+                                            <div class="stat-card">
+                                                <div class="card-header">
+                                                    <i class="bi bi-people"></i>
+                                                    <span>Unique Customers</span>
+                                                </div>
+                                                <div class="card-value" id="uniqueCustomersCount">0</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Main Transactions Table -->
+                                        <div class="cashbook-table-container table-responsive-wrapper">
+                                            <table class="cashbook-table table-mobile-card">
+                                            <thead>
+                                                <tr>
+                                                        <th>Sale ID</th>
+                                                        <th>Transaction No.</th>
+                                                        <th>OR No.</th>
+                                                        <th>Date & Time</th>
+                                                        <th>Customer</th>
+                                                        <th>Contact</th>
+                                                        <th>Address</th>
+                                                        <th>Processed By</th>
+                                                        <th>Fruits</th>
+                                                        <th>Size</th>
+                                                        <th>Items</th>
+                                                    <th>Boxes</th>
+                                                        <th>Subtotal</th>
+                                                        <th>VAT (12%)</th>
+                                                    <th>Total</th>
+                                                        <th>Amount Paid</th>
+                                                        <th>Change</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="txBody"></tbody>
+                                        </table>
+                                        </div>
+
+                                        <!-- Itemized Details Section -->
+                                        <div class="itemized-details-section mt-4">
+                                            <h5 class="section-title">Itemized Transaction Details</h5>
+                                            <div class="cashbook-table-container table-responsive-wrapper">
+                                                <table class="cashbook-table table-mobile-card">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Sale ID</th>
+                                                            <th>Description</th>
+                                                            <th>Qty</th>
+                                                            <th>Batch ID(s)</th>
+                                                            <th>Price</th>
+                                                            <th>Amount</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="itemizedDetailsBody"></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Product Performance Tab -->
+                                <div class="tab-pane fade" id="reports" role="tabpanel" aria-labelledby="reports-tab">
+                                    <div class="cashbook-table-container mt-3">
+                                        <table class="cashbook-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Product</th>
+                                                    <th>Period</th>
+                                                    <th>Opening Qty</th>
+                                                    <th>Added Qty</th>
+                                                    <th>Sold Qty</th>
+                                                    <th>Closing Qty</th>
+                                                    <th>Revenue</th>
+                                                    <th>COGS</th>
+                                                    <th>Gross Profit</th>
+                                                    <th>Margin %</th>
+                                                    <th>Performance</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="summaryReportsBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                            </div>
+                            
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- Add this line for jQuery -->
+    <script src="{% static 'js/modern-inventory.js' %}"></script>
+    <script>
+        let startDate = '';
+        let endDate = '';
+        let currentReportType = 'sales'; // Default to Sales Summary
+        let customStart = '';
+        let customEnd = '';
+
+        // Helper function to format date to YYYY-MM-DD
+        function formatDate(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Helper to format dates for display in select options
+        const formatOptionDate = (dt) => dt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        const formatOptionRange = (start, end) => `${formatOptionDate(start)} – ${formatOptionDate(end)}`;
+
+        function updateRangeLabels() {
+            console.log('updateRangeLabels called');
+            const today = new Date();
+            const iso = (dt) => dt.toISOString().slice(0, 10);
+
+            let start = new Date();
+            let end = new Date();
+            end.setHours(23, 59, 59, 999); // Ensure end date is end of day
+
+            const dateRangeSelect = $('#dateRange');
+            const selectedValue = dateRangeSelect.val();
+
+            // Update all option labels with specific dates
+            // Today
+            $('#dateRange option[value="today"]').text(`Today (${formatOptionDate(today)})`);
+
+            // This Week (last 7 days up to today)
+            let weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - 6); // 7 days ago (including today)
+            $('#dateRange option[value="week"]').text(`This Week (${formatOptionRange(weekStart, today)})`);
+
+            // This Month (last 30 days up to today)
+            let monthStart = new Date(today);
+            monthStart.setDate(today.getDate() - 29); // 30 days ago (including today)
+            $('#dateRange option[value="month"]').text(`This Month (${formatOptionRange(monthStart, today)})`);
+
+            // Custom Range
+            if (customStart && customEnd) {
+                console.log('Updating custom option with:', customStart, customEnd);
+                $('#dateRange option[value="custom"]').text(`Custom (${formatOptionRange(new Date(customStart), new Date(customEnd))})`);
+            } else {
+                $('#dateRange option[value="custom"]').text('Custom Range');
+            }
+            
+            if (selectedValue === 'today') {
+                // start and end are already today
+                startDate = iso(today);
+                endDate = iso(today);
+            } else if (selectedValue === 'week') {
+                startDate = iso(weekStart);
+                endDate = iso(today);
+            } else if (selectedValue === 'month') {
+                startDate = iso(monthStart);
+                endDate = iso(today);
+            } else if (selectedValue === 'custom') {
+                // If custom dates are already set, use them
+                if (customStart && customEnd) {
+                startDate = customStart;
+                endDate = customEnd;
+                } else {
+                    // Open custom range modal
+                    const customRangeModal = new bootstrap.Modal(document.getElementById('customRangeModal'));
+                    $('#customStart').val(customStart || iso(today));
+                    $('#customEnd').val(customEnd || iso(today));
+                    customRangeModal.show();
+                    return; // Don't trigger loadReports yet, wait for modal apply
+                }
+            }
+            
+            // Ensure dates are always set
+            if (!startDate || !endDate) {
+                startDate = iso(today);
+                endDate = iso(today);
+            }
+        }
+
+        async function loadReports() {
+            console.log('loadReports called with:', { startDate, endDate, currentReportType });
+            $('#generateReport').prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Generating...');
+
+            try {
+                // Determine filter_type based on whether custom dates are provided
+                const filterType = (startDate && endDate) ? 'custom' : 'today';
+                
+                const response = await $.ajax({
+                    url: '/api/reports/fetch/', // Corrected URL
+                    method: 'GET',
+                    data: {
+                        filter_type: filterType,
+                        start_date: startDate,
+                        end_date: endDate,
+                        report_type: currentReportType
+                    },
+                    dataType: 'json'
+                });
+
+                updateSummaryCards(response.data.sales_summary);
+                populateSalesSummaryTable(response.data.sales_summary_data); // Use sales_summary_data from backend
+                populateTopProductsTable(response.data.top_products);
+                populateLowStockTable(response.data.low_stock);
+                populateTransactionsTable(response.data.transactions);
+                populateProductPerformanceTable(response.data.product_performance);
+
+            } catch (error) {
+                console.error('Error loading reports:', error);
+                alert('Failed to load reports. Please try again.');
+            } finally {
+                $('#generateReport').prop('disabled', false).html('<i class="bi bi-bar-chart"></i> Generate Report');
+            }
+        }
+
+        // Placeholder functions for populating data
+        function updateSummaryCards(data) {
+            $('#statTotalRevenue').text(`₱${parseFloat(data.total_revenue || 0).toFixed(2)}`);
+            $('#statTransactions').text(parseInt(data.total_transactions || 0).toLocaleString());
+            $('#statItemsSold').text(parseInt(data.total_items_sold || 0).toLocaleString());
+            $('#statAvgOrder').text(`₱${parseFloat(data.average_sale || 0).toFixed(2)}`);
+        }
+        function populateSalesSummaryTable(data) {
+            const tbody = $('#summaryBody');
+            tbody.empty(); // Clear existing rows
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td class="date-col">${item.date}</td>
+                            <td>${item.product_name}</td>
+                            <td class="reference-col">${item.reference || 'N/A'}</td>
+                            <td>${item.quantity}</td>
+                            <td class="amount-col currency">${parseFloat(item.revenue || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.profit || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.balance || 0).toFixed(2)}</td>
+                    </tr>
+                `;
+                    tbody.append(row);
+                });
+            } else {
+                tbody.append('<tr><td colspan="7" class="text-center">No sales summary data available for this period.</td></tr>');
+            }
+        }
+        function populateTopProductsTable(data) {
+            const tbody = $('#topBody');
+            tbody.empty();
+
+            if (data && data.length > 0) {
+                data.forEach((item, index) => {
+                    const row = `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${item.product_name}</td>
+                            <td>${item.size || 'N/A'}</td>
+                            <td>${item.boxes_sold}</td>
+                            <td class="amount-col currency">${parseFloat(item.revenue || 0).toFixed(2)}</td>
+                            <td>${item.performance || 'N/A'}</td>
+                    </tr>
+                `;
+                    tbody.append(row);
+                });
+            } else {
+                tbody.append('<tr><td colspan="6" class="text-center">No top products data available for this period.</td></tr>');
+            }
+        }
+        function populateLowStockTable(data) {
+            const tbody = $('#lowBody');
+            tbody.empty();
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td class="date-col">${item.date}</td>
+                            <td>${item.product_name}</td>
+                            <td>${item.size || 'N/A'}</td>
+                            <td>${item.current_stock}</td>
+                            <td class="amount-col currency">${parseFloat(item.price || 0).toFixed(2)}</td>
+                            <td>${item.status}</td>
+                            <td>${item.action_required || 'N/A'}</td>
+                    </tr>
+                `;
+                    tbody.append(row);
+                });
+            } else {
+                tbody.append('<tr><td colspan="7" class="text-center">No low stock data available.</td></tr>');
+            }
+        }
+        function populateTransactionsTable(data) {
+            const tbody = $('#txBody');
+            tbody.empty();
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const statusClass = item.status === 'Completed' ? 'status-completed' :
+                                        item.status === 'Pending' ? 'status-pending' :
+                                        item.status === 'Cancelled' ? 'status-cancelled' : '';
+                    const row = `
+                        <tr class="clickable" data-sale-id="${item.sale_id}">
+                            <td>${item.sale_id}</td>
+                            <td>${item.transaction_no}</td>
+                            <td>${item.or_no || 'N/A'}</td>
+                            <td class="date-col">${item.date_time}</td>
+                            <td class="customer-info">${item.customer_name || 'N/A'}</td>
+                            <td>${item.contact_number || 'N/A'}</td>
+                            <td class="address-info">${item.address || 'N/A'}</td>
+                            <td>${item.processed_by}</td>
+                            <td>${item.fruits.join(', ')}</td>
+                            <td>${item.size || 'N/A'}</td>
+                            <td>${item.items_count}</td>
+                            <td>${item.boxes_count}</td>
+                            <td class="amount-col currency">${parseFloat(item.subtotal || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.vat_amount || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.total_amount || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.amount_paid || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.change_amount || 0).toFixed(2)}</td>
+                            <td><span class="badge ${statusClass}">${item.status}</span></td>
+                    </tr>
+                `;
+                    tbody.append(row);
+                });
+
+                $('#totalTransactionsCount').text(data.length);
+                $('#totalRevenueAmount').text(`₱${data.reduce((sum, t) => sum + (t.total_amount || 0), 0).toFixed(2)}`);
+                $('#totalVATAmount').text(`₱${data.reduce((sum, t) => sum + (t.vat_amount || 0), 0).toFixed(2)}`);
+                $('#uniqueCustomersCount').text(new Set(data.map(t => t.customer_name)).size);
+
+                // Add click listener for transaction details
+                $('#txBody tr').on('click', function() {
+                    const saleId = $(this).data('sale-id');
+                    showTransactionDetailsModal(saleId);
+                });
+
+            } else {
+                tbody.append('<tr><td colspan="19" class="text-center">No transaction data available for this period.</td></tr>');
+                $('#totalTransactionsCount').text(0);
+                $('#totalRevenueAmount').text('₱0.00');
+                $('#totalVATAmount').text('₱0.00');
+                $('#uniqueCustomersCount').text(0);
+            }
+        }
+        function populateProductPerformanceTable(data) {
+            const tbody = $('#summaryReportsBody');
+            tbody.empty();
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td class="date-col">${item.date}</td>
+                            <td>${item.product_name}</td>
+                            <td>${item.period || 'N/A'}</td>
+                            <td>${item.opening_qty}</td>
+                            <td>${item.added_qty}</td>
+                            <td>${item.sold_qty}</td>
+                            <td>${item.closing_qty}</td>
+                            <td class="amount-col currency">${parseFloat(item.revenue || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.cogs || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.gross_profit || 0).toFixed(2)}</td>
+                            <td>${parseFloat(item.gross_margin_pct || 0).toFixed(2)}%</td>
+                            <td>${item.performance || 'N/A'}</td>
+                </tr>
+                `;
+                    tbody.append(row);
+                });
+            } else {
+                tbody.append('<tr><td colspan="12" class="text-center">No product performance data available for this period.</td></tr>');
+            }
+        }
+        function populateItemizedDetailsTable(data) {
+            const tbody = $('#itemizedDetailsBody');
+            tbody.empty();
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td>${item.sale_id}</td>
+                            <td>${item.description}</td>
+                            <td>${item.qty}</td>
+                            <td class="batch-ids">${item.batch_ids.join(', ')}</td>
+                            <td class="amount-col currency">${parseFloat(item.price || 0).toFixed(2)}</td>
+                            <td class="amount-col currency">${parseFloat(item.amount || 0).toFixed(2)}</td>
+                </tr>
+                `;
+                    tbody.append(row);
+                });
+            } else {
+                tbody.append('<tr><td colspan="6" class="text-center">No itemized details available for this transaction.</td></tr>');
+            }
+        }
+
+        async function showTransactionDetailsModal(saleId) {
+            try {
+                const response = await $.ajax({
+                    url: `/api/transaction_details/${saleId}/`,
+                    method: 'GET',
+                    dataType: 'json'
+                });
+
+                const modalBody = $('#reportDetailsContent');
+                modalBody.empty();
+
+                if (response) {
+                    const transaction = response.transaction;
+                    const items = response.items;
+
+                    let detailHtml = `
+                <div class="detail-section">
+                            <h6>Transaction Overview</h6>
+                            <div class="detail-row"><span class="detail-label">Sale ID:</span> <span class="detail-value">${transaction.sale_id}</span></div>
+                            <div class="detail-row"><span class="detail-label">Transaction No.:</span> <span class="detail-value">${transaction.transaction_no}</span></div>
+                            <div class="detail-row"><span class="detail-label">OR No.:</span> <span class="detail-value">${transaction.or_no || 'N/A'}</span></div>
+                            <div class="detail-row"><span class="detail-label">Date & Time:</span> <span class="detail-value">${transaction.date_time}</span></div>
+                            <div class="detail-row"><span class="detail-label">Customer:</span> <span class="detail-value">${transaction.customer_name || 'N/A'}</span></div>
+                            <div class="detail-row"><span class="detail-label">Contact:</span> <span class="detail-value">${transaction.contact_number || 'N/A'}</span></div>
+                            <div class="detail-row"><span class="detail-label">Address:</span> <span class="detail-value">${transaction.address || 'N/A'}</span></div>
+                            <div class="detail-row"><span class="detail-label">Processed By:</span> <span class="detail-value">${transaction.processed_by}</span></div>
+                            <div class="detail-row"><span class="detail-label">Total Amount:</span> <span class="detail-value currency">${parseFloat(transaction.total_amount || 0).toFixed(2)}</span></div>
+                            <div class="detail-row"><span class="detail-label">Amount Paid:</span> <span class="detail-value currency">${parseFloat(transaction.amount_paid || 0).toFixed(2)}</span></div>
+                            <div class="detail-row"><span class="detail-label">Change:</span> <span class="detail-value currency">${parseFloat(transaction.change_amount || 0).toFixed(2)}</span></div>
+                            <div class="detail-row"><span class="detail-label">Status:</span> <span class="detail-value"><span class="badge ${transaction.status === 'Completed' ? 'status-completed' : transaction.status === 'Pending' ? 'status-pending' : transaction.status === 'Cancelled' ? 'status-cancelled' : ''}">${transaction.status}</span></span></div>
+                </div>
+            `;
+            
+                    if (items && items.length > 0) {
+                        detailHtml += `
+                            <div class="detail-section mt-4">
+                                <h6>Itemized Details</h6>
+                                <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                            <th>Description</th>
+                                            <th>Qty</th>
+                                            <th>Price</th>
+                                            <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+                        items.forEach(item => {
+                            detailHtml += `
+                                <tr>
+                                    <td>${item.product_name} (${item.size || 'N/A'})</td>
+                                    <td>${item.quantity}</td>
+                                    <td class="amount-col currency">${parseFloat(item.price || 0).toFixed(2)}</td>
+                                    <td class="amount-col currency">${parseFloat(item.total_price || 0).toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+                        detailHtml += `
+                                    </tbody>
+                                </table>
+                </div>
+            `;
+        }
+
+                    modalBody.append(detailHtml);
+                    const reportDetailsModal = new bootstrap.Modal(document.getElementById('reportDetailsModal'));
+                    reportDetailsModal.show();
+
+                } else {
+                    alert('Transaction details not found.');
+                }
+
+            } catch (error) {
+                console.error('Error fetching transaction details:', error);
+                alert('Failed to fetch transaction details. Please try again.');
+            }
+        }
+
+        function exportCompletePDF() {
+            // Temporarily hide controls and action buttons
+            $('.reports-controls-section').hide();
+            $('.action-buttons').hide();
+            
+            const element = document.querySelector('.reports-container');
+                const opt = {
+                margin: 0.5,
+                filename: 'complete_stockwise_report.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore controls and buttons after PDF is generated
+                $('.reports-controls-section').show();
+                $('.action-buttons').show();
+            });
+        }
+
+        $(document).ready(function() {
+            console.log('Document ready. Initializing date range and reports.');
+            updateRangeLabels(); // Initialize date range
+            loadReports(); // Load reports on initial page load
+
+            $('#dateRange').on('change', function() {
+                console.log('dateRange changed to:', $(this).val());
+                updateRangeLabels();
+                if ($(this).val() !== 'custom') {
+                    loadReports();
+                }
+            });
+
+            $('#applyCustomRange').on('click', function() {
+                console.log('applyCustomRange clicked');
+                const customStartInput = $('#customStart').val();
+                const customEndInput = $('#customEnd').val();
+
+                if (customStartInput && customEndInput) {
+                    customStart = customStartInput;
+                    customEnd = customEndInput;
+                    startDate = customStart;
+                    endDate = customEnd;
+                    $('#customRangeModal').modal('hide');
+                    loadReports();
+                } else {
+                    alert('Please select both start and end dates.');
+                }
+            });
+
+            $('#generateReport').on('click', function() {
+                loadReports();
+            });
+
+            // Tab navigation logic
+            $('#reportsTab button').on('shown.bs.tab', function (event) {
+                const targetTabId = $(event.target).attr('data-bs-target');
+                currentReportType = targetTabId.replace('#', ''); // e.g., '#sales' -> 'sales'
+                loadReports();
+            });
+
+        });
+
+    </script>
+</body>
+
+    <!-- Report Details Modal -->
+    <div class="modal fade report-modal" id="reportDetailsModal" tabindex="-1" aria-labelledby="reportDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reportDetailsModalLabel">Report Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="reportDetailsContent">
+                    <!-- Content will be populated dynamically -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dynamic CSS injection for modal close button
+        $('<style>')
+            .text(`
+            #inventoryReportModal .btn-close {
+                filter: invert(1);
+            }
+            `)
+            .appendTo('head');
+    </script>
+</body>
+</html> 
